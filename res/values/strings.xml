@@ -31,6 +31,8 @@
     <string name="adjust_definition">Definition</string>
     <string name="adjust_noise">Noise reduction</string>
     <string name="adjust_vignette">Vignette</string>
+    <string name="adjust_glow">Portrait glow</string>
+    <string name="adjust_perfect">Perfect shot</string>
 
     <string name="filter_none">None</string>
     <string name="filter_cc_film">CC Film</string>

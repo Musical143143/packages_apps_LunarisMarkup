@@ -230,6 +230,18 @@ private fun AdjustPanel(editor: EditorState) {
             onChange = { v -> editor.previewGrade { it.copy(vignette = v) } },
             onFinished = editor::endChange,
         )
+        GradeSlider(
+            label = stringResource(R.string.adjust_glow),
+            value = grade.glow,
+            onChange = { v -> editor.previewGrade { it.copy(glow = v) } },
+            onFinished = editor::endChange,
+        )
+        FilterChip(
+            selected = grade.enhance,
+            onClick = { editor.updateGrade { it.copy(enhance = !it.enhance) } },
+            label = { Text(stringResource(R.string.adjust_perfect)) },
+            modifier = Modifier.padding(start = 12.dp),
+        )
     }
 }
 

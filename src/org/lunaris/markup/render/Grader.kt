@@ -10,6 +10,8 @@ import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
@@ -17,6 +19,9 @@ import org.lunaris.markup.model.Grade
 
 /** Applies a [Grade] to a bitmap. Returns [source] unchanged when there is nothing to do. */
 object Grader {
+
+    private const val ENHANCE_BOOST = 1.1f
+    private const val GLOW_STRENGTH = 0.6f
 
     fun apply(source: Bitmap, grade: Grade): Bitmap {
         if (grade.isIdentity) return source
@@ -26,7 +31,8 @@ object Grader {
         val canvas = Canvas(output)
 
         // Colour: filter preset, then definition as extra contrast. Warmth shifts red up and blue down.
-        val contrast = grade.filter.contrast * (1f + grade.definition * 0.5f)
+        val boost = if (grade.enhance) ENHANCE_BOOST else 1f
+        val contrast = grade.filter.contrast * (1f + grade.definition * 0.5f) * boost
         val shift = (1f - contrast) * 127.5f
         val warm = grade.filter.warmth * 20f
         val tone =
@@ -38,7 +44,8 @@ object Grader {
                     0f, 0f, 0f, 1f, 0f,
                 )
             )
-        val saturation = ColorMatrix().apply { setSaturation(grade.filter.saturation) }
+        val saturation =
+            ColorMatrix().apply { setSaturation(grade.filter.saturation * boost) }
         val combined = ColorMatrix().apply { setConcat(tone, saturation) }
         val colorPaint =
             Paint(Paint.FILTER_BITMAP_FLAG).apply {
@@ -60,6 +67,26 @@ object Grader {
             val softPaint =
                 Paint(Paint.FILTER_BITMAP_FLAG).apply { alpha = (grade.noise * 0.5f * 255f).toInt() }
             canvas.drawBitmap(soft, 0f, 0f, softPaint)
+            soft.recycle()
+        }
+
+        // Glow: screen-blend a heavily softened copy, so highlights bloom.
+        if (grade.glow > 0f) {
+            val small =
+                Bitmap.createScaledBitmap(
+                    source,
+                    (width / 8).coerceAtLeast(1),
+                    (height / 8).coerceAtLeast(1),
+                    true,
+                )
+            val soft = Bitmap.createScaledBitmap(small, width, height, true)
+            small.recycle()
+            val glowPaint =
+                Paint(Paint.FILTER_BITMAP_FLAG).apply {
+                    alpha = (grade.glow * GLOW_STRENGTH * 255f).toInt()
+                    xfermode = PorterDuffXfermode(PorterDuff.Mode.SCREEN)
+                }
+            canvas.drawBitmap(soft, 0f, 0f, glowPaint)
             soft.recycle()
         }
 

@@ -34,7 +34,17 @@ data class Grade(
     val noise: Float = 0f,
     val vignette: Float = 0f,
     val filter: FilterPreset = FilterPreset.None,
+    /** Soft glow that lifts highlights, for portraits. Classical effect, not AI. */
+    val glow: Float = 0f,
+    /** One-tap boost of contrast and saturation. Classical preset, not AI. */
+    val enhance: Boolean = false,
 ) {
     val isIdentity: Boolean
-        get() = definition == 0f && noise == 0f && vignette == 0f && filter == FilterPreset.None
+        get() =
+            definition == 0f &&
+                noise == 0f &&
+                vignette == 0f &&
+                filter == FilterPreset.None &&
+                glow == 0f &&
+                !enhance
 }
