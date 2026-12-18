@@ -164,6 +164,7 @@ class EditorState(val image: LoadedImage) {
                 Tool.Highlighter -> Brush.Highlighter
                 Tool.Blur -> blurBrush
                 Tool.Eraser -> Brush.Eraser
+                Tool.ObjectEraser -> Brush.Mask
                 else -> Brush.Pen
             }
         return StrokeBuilder(

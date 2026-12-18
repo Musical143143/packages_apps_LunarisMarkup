@@ -57,6 +57,7 @@ class ElementRenderer(cells: Bitmap, width: Int, height: Int) {
                 Brush.Blur -> blur
                 Brush.Pen,
                 Brush.Highlighter,
+                Brush.Mask,
                 Brush.Eraser -> null
             }
         paint.blendMode =

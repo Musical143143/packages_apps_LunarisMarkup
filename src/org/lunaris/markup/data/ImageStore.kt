@@ -35,9 +35,12 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.lunaris.markup.model.Brush
 import org.lunaris.markup.model.Document
+import org.lunaris.markup.model.Stroke
 import org.lunaris.markup.render.ElementRenderer
 import org.lunaris.markup.render.Grader
+import org.lunaris.markup.render.ObjectEraser
 
 class SharedImage(val uri: Uri, val mimeType: String)
 
@@ -166,7 +169,8 @@ class ImageStore(private val context: Context) {
                 original.colorSpace ?: ColorSpace.get(ColorSpace.Named.SRGB),
             )
         val canvas = Canvas(output)
-        canvas.concat(Matrix(toPage).apply { postTranslate(-left.toFloat(), -top.toFloat()) })
+        val pageMatrix = Matrix(toPage).apply { postTranslate(-left.toFloat(), -top.toFloat()) }
+        canvas.concat(pageMatrix)
         canvas.drawBitmap(
             original,
             null,
@@ -174,11 +178,45 @@ class ImageStore(private val context: Context) {
             Paint(Paint.FILTER_BITMAP_FLAG),
         )
         original.recycle()
-        val graded = Grader.apply(output, document.grade)
-        if (graded !== output) output.recycle()
+        val erased =
+            eraseMaskFor(document, pageMatrix, output.width, output.height)?.let { mask ->
+                ObjectEraser.erase(output, mask).also {
+                    mask.recycle()
+                    output.recycle()
+                }
+            } ?: output
+        val graded = Grader.apply(erased, document.grade)
+        if (graded !== erased) erased.recycle()
         val renderer = ElementRenderer(image.cells, document.width, document.height)
-        renderer.drawAll(Canvas(graded), document.elements)
+        val visible = document.elements.filterNot { it is Stroke && it.brush == Brush.Mask }
+        renderer.drawAll(Canvas(graded), visible)
         return graded
+    }
+
+    /** Rasterises the object-eraser marks into the same space as the output, or null if none. */
+    private fun eraseMaskFor(
+        document: Document,
+        pageMatrix: Matrix,
+        width: Int,
+        height: Int,
+    ): Bitmap? {
+        val strokes = document.elements.filterIsInstance<Stroke>().filter { it.brush == Brush.Mask }
+        if (strokes.isEmpty()) return null
+        val mask = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(mask)
+        canvas.concat(pageMatrix)
+        val paint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
+                color = 0xFFFFFFFF.toInt()
+            }
+        strokes.forEach {
+            paint.strokeWidth = it.width
+            canvas.drawPath(it.path, paint)
+        }
+        return mask
     }
 
     private fun decode(

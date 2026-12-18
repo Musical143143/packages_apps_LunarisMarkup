@@ -27,6 +27,7 @@
     <string name="tool_filter">Filter</string>
     <string name="tool_watermark">Watermark</string>
     <string name="tool_sticker">Stickers</string>
+    <string name="tool_object_eraser">Object eraser</string>
 
     <string name="adjust_definition">Definition</string>
     <string name="adjust_noise">Noise reduction</string>

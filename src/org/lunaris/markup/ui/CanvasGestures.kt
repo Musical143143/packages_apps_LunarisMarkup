@@ -110,7 +110,8 @@ class CanvasGestures(
             Tool.Pen,
             Tool.Highlighter,
             Tool.Blur,
-            Tool.Eraser -> StrokeGesture(position)
+            Tool.Eraser,
+            Tool.ObjectEraser -> StrokeGesture(position)
             Tool.Adjust,
             Tool.Filter,
             Tool.Watermark,

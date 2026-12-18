@@ -24,6 +24,8 @@ enum class Brush {
     Mosaic,
     Blur,
     Eraser,
+    /** Marks an area for the object eraser. Never exported. */
+    Mask,
 }
 
 enum class LabelFont(val typeface: Typeface) {

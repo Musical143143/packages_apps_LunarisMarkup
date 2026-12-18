@@ -34,7 +34,15 @@ enum class Tool(
     Adjust(R.string.tool_adjust, R.drawable.ic_edit, 0f, 0f, 0f, null),
     Filter(R.string.tool_filter, R.drawable.ic_palette, 0f, 0f, 0f, null),
     Watermark(R.string.tool_watermark, R.drawable.ic_markup_mono, 0f, 0f, 0f, null),
-    Sticker(R.string.tool_sticker, R.drawable.ic_add, 0f, 0f, 0f, null);
+    Sticker(R.string.tool_sticker, R.drawable.ic_add, 0f, 0f, 0f, null),
+    ObjectEraser(
+        R.string.tool_object_eraser,
+        R.drawable.ic_eraser,
+        0.02f,
+        0.16f,
+        0.25f,
+        0x99FF3B30.toInt(),
+    );
 
     val usesColor: Boolean
         get() = defaultColor != null
