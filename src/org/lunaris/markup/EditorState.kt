@@ -19,6 +19,7 @@ import org.lunaris.markup.model.Brush
 import org.lunaris.markup.model.CropRatio
 import org.lunaris.markup.model.Document
 import org.lunaris.markup.model.Element
+import org.lunaris.markup.model.Grade
 import org.lunaris.markup.model.Label
 import org.lunaris.markup.model.LabelFont
 import org.lunaris.markup.model.Stroke
@@ -227,6 +228,17 @@ class EditorState(val image: LoadedImage) {
     }
 
     fun updateCrop(pageCrop: Rect) = updateChange { it.withPageCrop(pageCrop) }
+
+    /** Commits one grade change as a single undo step. */
+    fun updateGrade(transform: (Grade) -> Grade) {
+        commit(document.copy(grade = transform(document.grade)))
+    }
+
+    /** Live preview while a slider moves; pair with [endChange] when it lets go. */
+    fun previewGrade(transform: (Grade) -> Grade) {
+        beginChange()
+        updateChange { it.copy(grade = transform(it.grade)) }
+    }
 
     fun rotate() {
         cropRatio = CropRatio.Free

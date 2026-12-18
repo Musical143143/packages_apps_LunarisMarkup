@@ -33,6 +33,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -66,6 +67,7 @@ import org.lunaris.markup.EditorState
 import org.lunaris.markup.R
 import org.lunaris.markup.model.Brush
 import org.lunaris.markup.model.CropRatio
+import org.lunaris.markup.model.FilterPreset
 import org.lunaris.markup.model.Label
 import org.lunaris.markup.model.LabelFont
 import org.lunaris.markup.model.Tool
@@ -117,6 +119,10 @@ fun ToolPanel(
                 shown.tool == Tool.Crop -> CropPanel(editor)
                 shown.tool == Tool.Blur -> BlurPanel(editor)
                 shown.tool == Tool.Text -> TextPanel(editor, onAddText, onEditText)
+                shown.tool == Tool.Adjust -> AdjustPanel(editor)
+                shown.tool == Tool.Filter -> FilterPanel(editor)
+                shown.tool == Tool.Watermark -> WatermarkPanel(editor)
+                shown.tool == Tool.Sticker -> StickerPanel(editor)
                 else -> SizeSlider(editor, shown.tool)
             }
         }
@@ -174,6 +180,93 @@ private fun BlurOption(editor: EditorState, brush: Brush, icon: Int, label: Int)
             else ButtonGroupDefaults.connectedTrailingButtonShapes(),
     ) {
         ActionIcon(icon, label)
+    }
+}
+
+@Composable
+private fun GradeSlider(
+    label: String,
+    value: Float,
+    onChange: (Float) -> Unit,
+    onFinished: () -> Unit,
+) {
+    Column(Modifier.padding(horizontal = 12.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium)
+        Slider(
+            value = value,
+            onValueChange = onChange,
+            onValueChangeFinished = onFinished,
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+        )
+    }
+}
+
+@Composable
+private fun AdjustPanel(editor: EditorState) {
+    val grade = editor.document.grade
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        GradeSlider(
+            label = stringResource(R.string.adjust_definition),
+            value = grade.definition,
+            onChange = { v -> editor.previewGrade { it.copy(definition = v) } },
+            onFinished = editor::endChange,
+        )
+        GradeSlider(
+            label = stringResource(R.string.adjust_noise),
+            value = grade.noise,
+            onChange = { v -> editor.previewGrade { it.copy(noise = v) } },
+            onFinished = editor::endChange,
+        )
+        GradeSlider(
+            label = stringResource(R.string.adjust_vignette),
+            value = grade.vignette,
+            onChange = { v -> editor.previewGrade { it.copy(vignette = v) } },
+            onFinished = editor::endChange,
+        )
+    }
+}
+
+@Composable
+private fun FilterPanel(editor: EditorState) {
+    ConnectedChoices(
+        options = FilterPreset.entries,
+        chosen = editor.document.grade.filter,
+        label = { stringResource(it.label) },
+        onChoose = { preset -> editor.updateGrade { it.copy(filter = preset) } },
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun WatermarkPanel(editor: EditorState) {
+    FilledTonalIconButton(
+        onClick = {
+            editor.addLabel(
+                stringResource(R.string.watermark_text),
+                editor.document.crop.center,
+            )
+        },
+        shapes = IconButtonDefaults.shapes(),
+        modifier = Modifier.padding(start = 12.dp),
+    ) {
+        ActionIcon(R.drawable.ic_add, R.string.action_add_watermark)
+    }
+}
+
+private val Stickers = listOf("❤️", "⭐", "✨", "🔥", "😀", "🎉", "📌", "✅", "🌸", "🐶")
+
+@Composable
+private fun StickerPanel(editor: EditorState) {
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Stickers.forEach { emoji ->
+            FilledTonalButton(onClick = { editor.addLabel(emoji, editor.document.crop.center) }) {
+                Text(emoji)
+            }
+        }
     }
 }
 

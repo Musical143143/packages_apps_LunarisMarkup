@@ -37,6 +37,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.lunaris.markup.model.Document
 import org.lunaris.markup.render.ElementRenderer
+import org.lunaris.markup.render.Grader
 
 class SharedImage(val uri: Uri, val mimeType: String)
 
@@ -173,9 +174,11 @@ class ImageStore(private val context: Context) {
             Paint(Paint.FILTER_BITMAP_FLAG),
         )
         original.recycle()
+        val graded = Grader.apply(output, document.grade)
+        if (graded !== output) output.recycle()
         val renderer = ElementRenderer(image.cells, document.width, document.height)
-        renderer.drawAll(canvas, document.elements)
-        return output
+        renderer.drawAll(Canvas(graded), document.elements)
+        return graded
     }
 
     private fun decode(

@@ -16,6 +16,7 @@ data class Document(
     val elements: List<Element> = emptyList(),
     val crop: Rect = Rect(0f, 0f, width.toFloat(), height.toFloat()),
     val quarterTurns: Int = 0,
+    val grade: Grade = Grade(),
 ) {
     private val sideways: Boolean
         get() = quarterTurns % 2 != 0

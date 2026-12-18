@@ -111,6 +111,10 @@ class CanvasGestures(
             Tool.Highlighter,
             Tool.Blur,
             Tool.Eraser -> StrokeGesture(position)
+            Tool.Adjust,
+            Tool.Filter,
+            Tool.Watermark,
+            Tool.Sticker -> null
         }
 
     private fun transform(event: PointerEvent) {

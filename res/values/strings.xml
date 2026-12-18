@@ -23,6 +23,26 @@
     <string name="tool_blur">Blur</string>
     <string name="tool_eraser">Eraser</string>
     <string name="tool_text">Text</string>
+    <string name="tool_adjust">Adjust</string>
+    <string name="tool_filter">Filter</string>
+    <string name="tool_watermark">Watermark</string>
+    <string name="tool_sticker">Stickers</string>
+
+    <string name="adjust_definition">Definition</string>
+    <string name="adjust_noise">Noise reduction</string>
+    <string name="adjust_vignette">Vignette</string>
+
+    <string name="filter_none">None</string>
+    <string name="filter_cc_film">CC Film</string>
+    <string name="filter_fresh">Fresh</string>
+    <string name="filter_vintage">Vintage</string>
+    <string name="filter_nr_film">NR Film</string>
+    <string name="filter_clear">Clear</string>
+    <string name="filter_vivid">Vivid</string>
+    <string name="filter_film2">Film 2</string>
+
+    <string name="watermark_text">Lunaris</string>
+    <string name="action_add_watermark">Add watermark</string>
 
     <string name="tool_size">%1$s size</string>
     <string name="blur_mosaic">Mosaic</string>
