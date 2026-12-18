@@ -48,9 +48,10 @@
     <string name="action_add_watermark">Add watermark</string>
 
     <string name="tool_size">%1$s size</string>
-    <string name="blur_mosaic">Mosaic</string>
-    <string name="blur_smooth">Smooth blur</string>
-    <string name="blur_square">Square tip</string>
+    <string name="blur_mosaic">Square</string>
+    <string name="blur_paint">Paint</string>
+    <string name="blur_round">Round</string>
+    <string name="blur_smooth">Blur</string>
 
     <string name="text_stroke">Stroke</string>
     <string name="text_shadow">Shadow</string>

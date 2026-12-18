@@ -26,6 +26,10 @@ enum class Brush {
     Eraser,
     /** Marks an area for the object eraser. Never exported. */
     Mask,
+    /** Mosaic cells shaped as circles. */
+    RoundMosaic,
+    /** Mosaic cells smudged along diagonal streaks, like a paint stroke. */
+    PaintMosaic,
 }
 
 enum class LabelFont(val typeface: Typeface) {

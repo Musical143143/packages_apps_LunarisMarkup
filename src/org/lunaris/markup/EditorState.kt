@@ -52,9 +52,6 @@ class EditorState(val image: LoadedImage) {
 
     var blurBrush by mutableStateOf(Brush.Mosaic)
 
-    /** Square-tipped strokes for the mosaic and blur brushes. */
-    var blurSquare by mutableStateOf(false)
-
     var textOutline by mutableStateOf(false)
         private set
 
@@ -173,7 +170,6 @@ class EditorState(val image: LoadedImage) {
             brushSize,
             point.x,
             point.y,
-            square = tool == Tool.Blur && blurSquare,
         )
     }
 

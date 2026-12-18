@@ -150,144 +150,29 @@ private fun BlurPanel(editor: EditorState) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier.padding(start = 12.dp).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        ) {
-            BlurOption(editor, Brush.Mosaic, R.drawable.ic_mosaic, R.string.blur_mosaic)
-            BlurOption(editor, Brush.Blur, R.drawable.ic_blur, R.string.blur_smooth)
-        }
-        FilterChip(
-            selected = editor.blurSquare,
-            onClick = { editor.blurSquare = !editor.blurSquare },
-            label = { Text(stringResource(R.string.blur_square)) },
-            modifier = Modifier.padding(start = 4.dp),
+        ConnectedChoices(
+            options = BlurBrushes,
+            chosen = editor.blurBrush,
+            label = { blurLabel(it) },
+            onChoose = { editor.blurBrush = it },
+            modifier = Modifier.weight(1f),
         )
         SizeSlider(editor, Tool.Blur, Modifier.weight(1f))
     }
 }
 
-@Composable
-private fun BlurOption(editor: EditorState, brush: Brush, icon: Int, label: Int) {
-    val view = LocalView.current
-    val chosen = editor.blurBrush == brush
-    ToggleButton(
-        checked = chosen,
-        onCheckedChange = {
-            view.tick()
-            editor.blurBrush = brush
-        },
-        modifier =
-            Modifier.semantics {
-                role = Role.RadioButton
-                selected = chosen
-            },
-        shapes =
-            if (brush == Brush.Mosaic) ButtonGroupDefaults.connectedLeadingButtonShapes()
-            else ButtonGroupDefaults.connectedTrailingButtonShapes(),
-    ) {
-        ActionIcon(icon, label)
-    }
-}
+private val BlurBrushes = listOf(Brush.Mosaic, Brush.PaintMosaic, Brush.RoundMosaic, Brush.Blur)
 
 @Composable
-private fun GradeSlider(
-    label: String,
-    value: Float,
-    onChange: (Float) -> Unit,
-    onFinished: () -> Unit,
-) {
-    Column(Modifier.padding(horizontal = 12.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium)
-        Slider(
-            value = value,
-            onValueChange = onChange,
-            onValueChangeFinished = onFinished,
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
-        )
-    }
-}
-
-@Composable
-private fun AdjustPanel(editor: EditorState) {
-    val grade = editor.document.grade
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        GradeSlider(
-            label = stringResource(R.string.adjust_definition),
-            value = grade.definition,
-            onChange = { v -> editor.previewGrade { it.copy(definition = v) } },
-            onFinished = editor::endChange,
-        )
-        GradeSlider(
-            label = stringResource(R.string.adjust_noise),
-            value = grade.noise,
-            onChange = { v -> editor.previewGrade { it.copy(noise = v) } },
-            onFinished = editor::endChange,
-        )
-        GradeSlider(
-            label = stringResource(R.string.adjust_vignette),
-            value = grade.vignette,
-            onChange = { v -> editor.previewGrade { it.copy(vignette = v) } },
-            onFinished = editor::endChange,
-        )
-        GradeSlider(
-            label = stringResource(R.string.adjust_glow),
-            value = grade.glow,
-            onChange = { v -> editor.previewGrade { it.copy(glow = v) } },
-            onFinished = editor::endChange,
-        )
-        FilterChip(
-            selected = grade.enhance,
-            onClick = { editor.updateGrade { it.copy(enhance = !it.enhance) } },
-            label = { Text(stringResource(R.string.adjust_perfect)) },
-            modifier = Modifier.padding(start = 12.dp),
-        )
-    }
-}
-
-@Composable
-private fun FilterPanel(editor: EditorState) {
-    ConnectedChoices(
-        options = FilterPreset.entries,
-        chosen = editor.document.grade.filter,
-        label = { stringResource(it.label) },
-        onChoose = { preset -> editor.updateGrade { it.copy(filter = preset) } },
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-@Composable
-private fun WatermarkPanel(editor: EditorState) {
-    FilledTonalIconButton(
-        onClick = {
-            editor.addLabel(
-                stringResource(R.string.watermark_text),
-                editor.document.crop.center,
-            )
-        },
-        shapes = IconButtonDefaults.shapes(),
-        modifier = Modifier.padding(start = 12.dp),
-    ) {
-        ActionIcon(R.drawable.ic_add, R.string.action_add_watermark)
-    }
-}
-
-private val Stickers = listOf("❤️", "⭐", "✨", "🔥", "😀", "🎉", "📌", "✅", "🌸", "🐶")
-
-@Composable
-private fun StickerPanel(editor: EditorState) {
-    Row(
-        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Stickers.forEach { emoji ->
-            FilledTonalButton(onClick = { editor.addLabel(emoji, editor.document.crop.center) }) {
-                Text(emoji)
-            }
+private fun blurLabel(brush: Brush): String =
+    stringResource(
+        when (brush) {
+            Brush.Mosaic -> R.string.blur_mosaic
+            Brush.PaintMosaic -> R.string.blur_paint
+            Brush.RoundMosaic -> R.string.blur_round
+            else -> R.string.blur_smooth
         }
-    }
-}
+    )
 
 @Composable
 private fun CropPanel(editor: EditorState) {
