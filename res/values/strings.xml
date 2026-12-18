@@ -47,6 +47,11 @@
     <string name="tool_size">%1$s size</string>
     <string name="blur_mosaic">Mosaic</string>
     <string name="blur_smooth">Smooth blur</string>
+    <string name="blur_square">Square tip</string>
+
+    <string name="text_stroke">Stroke</string>
+    <string name="text_shadow">Shadow</string>
+    <string name="text_background">Background</string>
 
     <string name="ratio_free">Free</string>
     <string name="ratio_square">Square</string>

@@ -5,6 +5,8 @@
 
 package org.lunaris.markup.model
 
+import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Typeface
 import android.text.Layout
@@ -41,6 +43,7 @@ class Stroke(
     val width: Float,
     val path: Path,
     private val points: FloatArray,
+    val square: Boolean = false,
 ) : Element {
 
     override fun isTouchedBy(x: Float, y: Float, radius: Float): Boolean {
@@ -79,6 +82,7 @@ class StrokeBuilder(
     private val width: Float,
     startX: Float,
     startY: Float,
+    private val square: Boolean = false,
 ) {
     private val path = Path().apply { moveTo(startX, startY) }
     private var points = FloatArray(INITIAL_CAPACITY)
@@ -98,7 +102,7 @@ class StrokeBuilder(
 
     fun build(): Stroke {
         val complete = Path(path).apply { lineTo(points[size - 2], points[size - 1]) }
-        return Stroke(brush, color, width, complete, points.copyOf(size))
+        return Stroke(brush, color, width, complete, points.copyOf(size), square)
     }
 
     private fun append(x: Float, y: Float) {
@@ -121,17 +125,39 @@ data class Label(
     val rotation: Float,
     val color: Int,
     val font: LabelFont,
+    val outline: Boolean = false,
+    val shadow: Boolean = false,
+    val background: Boolean = false,
 ) : Element {
 
-    val layout: Layout by lazy {
+    val layout: Layout by lazy { buildLayout(filled = true) }
+
+    /** Contour drawn under the fill, only when outline is on. */
+    val outlineLayout: Layout? by lazy { if (outline) buildLayout(filled = false) else null }
+
+    /** Black or white, whichever reads better over the fill colour. */
+    val contrastColor: Int
+        get() = if (Color.luminance(color) > 0.4) Color.BLACK else Color.WHITE
+
+    private fun buildLayout(filled: Boolean): Layout {
         val paint =
             TextPaint(TextPaint.ANTI_ALIAS_FLAG).also {
                 it.textSize = size
-                it.color = color
                 it.typeface = font.typeface
+                if (filled) {
+                    it.color = color
+                    if (shadow) {
+                        it.setShadowLayer(size * SHADOW_RADIUS, 0f, size * SHADOW_OFFSET, SHADOW_COLOR)
+                    }
+                } else {
+                    it.style = Paint.Style.STROKE
+                    it.strokeWidth = size * OUTLINE_WIDTH
+                    it.strokeJoin = Paint.Join.ROUND
+                    it.color = contrastColor
+                }
             }
         val width = minOf(Layout.getDesiredWidth(text, paint), size * WRAP_WIDTH_IN_EMS)
-        StaticLayout.Builder.obtain(text, 0, text.length, paint, ceil(width).toInt().coerceAtLeast(1))
+        return StaticLayout.Builder.obtain(text, 0, text.length, paint, ceil(width).toInt().coerceAtLeast(1))
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
             .setIncludePad(false)
             .build()
@@ -148,6 +174,10 @@ data class Label(
 
     private companion object {
         const val WRAP_WIDTH_IN_EMS = 12f
+        const val SHADOW_RADIUS = 0.08f
+        const val SHADOW_OFFSET = 0.04f
+        const val SHADOW_COLOR = 0x80000000.toInt()
+        const val OUTLINE_WIDTH = 0.1f
     }
 }
 

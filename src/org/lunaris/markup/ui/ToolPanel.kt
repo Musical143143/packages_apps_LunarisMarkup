@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -156,6 +157,12 @@ private fun BlurPanel(editor: EditorState) {
             BlurOption(editor, Brush.Mosaic, R.drawable.ic_mosaic, R.string.blur_mosaic)
             BlurOption(editor, Brush.Blur, R.drawable.ic_blur, R.string.blur_smooth)
         }
+        FilterChip(
+            selected = editor.blurSquare,
+            onClick = { editor.blurSquare = !editor.blurSquare },
+            label = { Text(stringResource(R.string.blur_square)) },
+            modifier = Modifier.padding(start = 4.dp),
+        )
         SizeSlider(editor, Tool.Blur, Modifier.weight(1f))
     }
 }
@@ -340,6 +347,26 @@ private fun TextPanel(
                     }
                 }
             }
+        }
+        Row(
+            Modifier.padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            FilterChip(
+                selected = editor.textOutline,
+                onClick = { editor.setTextStyle(outline = !editor.textOutline) },
+                label = { Text(stringResource(R.string.text_stroke)) },
+            )
+            FilterChip(
+                selected = editor.textShadow,
+                onClick = { editor.setTextStyle(shadow = !editor.textShadow) },
+                label = { Text(stringResource(R.string.text_shadow)) },
+            )
+            FilterChip(
+                selected = editor.textBackground,
+                onClick = { editor.setTextStyle(background = !editor.textBackground) },
+                label = { Text(stringResource(R.string.text_background)) },
+            )
         }
         SizeSlider(editor, Tool.Text)
     }

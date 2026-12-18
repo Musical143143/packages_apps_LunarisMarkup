@@ -52,6 +52,18 @@ class EditorState(val image: LoadedImage) {
 
     var blurBrush by mutableStateOf(Brush.Mosaic)
 
+    /** Square-tipped strokes for the mosaic and blur brushes. */
+    var blurSquare by mutableStateOf(false)
+
+    var textOutline by mutableStateOf(false)
+        private set
+
+    var textShadow by mutableStateOf(false)
+        private set
+
+    var textBackground by mutableStateOf(false)
+        private set
+
     var selectedLabelId by mutableStateOf<Long?>(null)
 
     var resizing by mutableStateOf(false)
@@ -154,7 +166,14 @@ class EditorState(val image: LoadedImage) {
                 Tool.Eraser -> Brush.Eraser
                 else -> Brush.Pen
             }
-        return StrokeBuilder(brush, colorOf(tool), brushSize, point.x, point.y)
+        return StrokeBuilder(
+            brush,
+            colorOf(tool),
+            brushSize,
+            point.x,
+            point.y,
+            square = tool == Tool.Blur && blurSquare,
+        )
     }
 
     fun addStroke(stroke: Stroke) {
@@ -202,9 +221,30 @@ class EditorState(val image: LoadedImage) {
                 rotation = -90f * document.quarterTurns,
                 color = colorOf(Tool.Text),
                 font = lastFont,
+                outline = textOutline,
+                shadow = textShadow,
+                background = textBackground,
             )
         commit(document.copy(elements = document.elements + label))
         selectedLabelId = label.id
+    }
+
+    /** Updates the text style defaults and, if a label is selected, applies them to it. */
+    fun setTextStyle(
+        outline: Boolean = textOutline,
+        shadow: Boolean = textShadow,
+        background: Boolean = textBackground,
+    ) {
+        textOutline = outline
+        textShadow = shadow
+        textBackground = background
+        selectedLabel?.let {
+            commit(
+                document.replace(
+                    it.copy(outline = outline, shadow = shadow, background = background)
+                )
+            )
+        }
     }
 
     fun editLabel(id: Long, text: String) {
