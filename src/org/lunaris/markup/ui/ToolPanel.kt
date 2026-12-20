@@ -412,3 +412,24 @@ private fun ColorSwatch(swatch: Swatch, chosen: Boolean, onClick: () -> Unit) {
         }
     }
 }
+
+// Placeholders until the real panels are implemented.
+@Composable
+private fun AdjustPanel(editor: EditorState) {
+    Text(stringResource(R.string.tool_adjust), modifier = Modifier.padding(12.dp))
+}
+
+@Composable
+private fun FilterPanel(editor: EditorState) {
+    Text(stringResource(R.string.tool_filter), modifier = Modifier.padding(12.dp))
+}
+
+@Composable
+private fun WatermarkPanel(editor: EditorState) {
+    Text(stringResource(R.string.tool_watermark), modifier = Modifier.padding(12.dp))
+}
+
+@Composable
+private fun StickerPanel(editor: EditorState) {
+    Text(stringResource(R.string.tool_sticker), modifier = Modifier.padding(12.dp))
+}
