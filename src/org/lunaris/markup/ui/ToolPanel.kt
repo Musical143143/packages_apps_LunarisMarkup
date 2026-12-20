@@ -69,6 +69,7 @@ import org.lunaris.markup.R
 import org.lunaris.markup.model.Brush
 import org.lunaris.markup.model.CropRatio
 import org.lunaris.markup.model.FilterPreset
+import org.lunaris.markup.model.Grade
 import org.lunaris.markup.model.Label
 import org.lunaris.markup.model.LabelFont
 import org.lunaris.markup.model.Tool
@@ -413,23 +414,94 @@ private fun ColorSwatch(swatch: Swatch, chosen: Boolean, onClick: () -> Unit) {
     }
 }
 
-// Placeholders until the real panels are implemented.
 @Composable
 private fun AdjustPanel(editor: EditorState) {
-    Text(stringResource(R.string.tool_adjust), modifier = Modifier.padding(12.dp))
+    val grade = editor.document.grade
+    Column(
+        Modifier.padding(horizontal = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        GradeSlider(R.string.adjust_definition, grade.definition, editor) { g, v ->
+            g.copy(definition = v)
+        }
+        GradeSlider(R.string.adjust_noise, grade.noise, editor) { g, v -> g.copy(noise = v) }
+        GradeSlider(R.string.adjust_vignette, grade.vignette, editor) { g, v ->
+            g.copy(vignette = v)
+        }
+        GradeSlider(R.string.adjust_glow, grade.glow, editor) { g, v -> g.copy(glow = v) }
+        FilterChip(
+            selected = grade.enhance,
+            onClick = { editor.updateGrade { it.copy(enhance = !it.enhance) } },
+            label = { Text(stringResource(R.string.adjust_perfect)) },
+        )
+    }
+}
+
+@Composable
+private fun GradeSlider(
+    @StringRes label: Int,
+    value: Float,
+    editor: EditorState,
+    update: (Grade, Float) -> Grade,
+) {
+    val name = stringResource(label)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(name, modifier = Modifier.widthIn(min = 120.dp).padding(start = 12.dp))
+        Slider(
+            value = value,
+            onValueChange = { v -> editor.previewGrade { update(it, v) } },
+            onValueChangeFinished = editor::endChange,
+            valueRange = 0f..1f,
+            modifier = Modifier.weight(1f).semantics { contentDescription = name },
+        )
+    }
 }
 
 @Composable
 private fun FilterPanel(editor: EditorState) {
-    Text(stringResource(R.string.tool_filter), modifier = Modifier.padding(12.dp))
+    ConnectedChoices(
+        options = FilterPreset.entries,
+        chosen = editor.document.grade.filter,
+        label = { stringResource(it.label) },
+        onChoose = { preset -> editor.updateGrade { it.copy(filter = preset) } },
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
 private fun WatermarkPanel(editor: EditorState) {
-    Text(stringResource(R.string.tool_watermark), modifier = Modifier.padding(12.dp))
+    val view = LocalView.current
+    val text = stringResource(R.string.watermark_text)
+    FilledTonalButton(
+        onClick = {
+            view.tick()
+            editor.addWatermark(text)
+        },
+        modifier = Modifier.padding(horizontal = 12.dp),
+    ) {
+        Text(stringResource(R.string.action_add_watermark))
+    }
 }
+
+private val Stickers = listOf("\u2B50", "\u2764\uFE0F", "\uD83D\uDD25", "\u2705", "\uD83D\uDCCC", "\uD83D\uDC4D", "\uD83C\uDF89", "\uD83D\uDE00")
 
 @Composable
 private fun StickerPanel(editor: EditorState) {
-    Text(stringResource(R.string.tool_sticker), modifier = Modifier.padding(12.dp))
+    val view = LocalView.current
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Stickers.forEach { sticker ->
+            FilledTonalButton(
+                onClick = {
+                    view.tick()
+                    editor.addLabel(sticker, editor.document.crop.center)
+                }
+            ) {
+                Text(sticker)
+            }
+        }
+    }
 }

@@ -282,6 +282,33 @@ class EditorState(val image: LoadedImage) {
         commit(document.rotated())
     }
 
+    /** Adds a small watermark label in the bottom-right corner of the crop. */
+    fun addWatermark(text: String) {
+        val size = Tool.Text.sizeFor(WATERMARK_FRACTION, document.shortSide)
+        val probe =
+            Label(
+                id = -1L,
+                text = text,
+                x = 0f,
+                y = 0f,
+                size = size,
+                rotation = -90f * document.quarterTurns,
+                color = WHITE,
+                font = lastFont,
+                shadow = true,
+            )
+        // Measure the rendered box so the label sits fully inside the crop.
+        val sideways = document.quarterTurns % 2 != 0
+        val layout = probe.layout
+        val width = (if (sideways) layout.height else layout.width).toFloat()
+        val height = (if (sideways) layout.width else layout.height).toFloat()
+        val margin = size * WATERMARK_MARGIN
+        val crop = document.crop
+        val centre = Offset(crop.right - margin - width / 2f, crop.bottom - margin - height / 2f)
+        val label = probe.copy(id = nextLabelId++, x = centre.x, y = centre.y)
+        commit(document.copy(elements = document.elements + label))
+    }
+
     private val Element.isMarkup: Boolean
         get() = !(this is Stroke && brush == Brush.Eraser)
 
@@ -299,5 +326,8 @@ class EditorState(val image: LoadedImage) {
 
     private companion object {
         const val BLACK = 0xFF000000.toInt()
+        const val WHITE = 0xFFFFFFFF.toInt()
+        const val WATERMARK_FRACTION = 0.1f
+        const val WATERMARK_MARGIN = 0.5f
     }
 }
